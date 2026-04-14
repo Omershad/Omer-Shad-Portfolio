@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Omer Shad - Portfolio</title>
+    <style>
+        /* Reset and base styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #121212;
+            color: #ffffff;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        /* Loading Screen */
+        #loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #121212;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            animation: fadeOut 3s ease-in-out 3s forwards;
+        }
+        .loading-sticks {
+            position: relative;
+        }
+        .stick {
+            position: absolute;
+            background-color: gold;
+            border-radius: 2px;
+            animation: stickDown 3s ease-in-out forwards;
+        }
+        .stick1 {
+            width: 6px;
+            height: 80px;
+            left: 20px;
+        }
+        .stick2 {
+            width: 4px;
+            height: 50px;
+            left: 40px;
+            animation-delay: 0.5s;
+        }
+        @keyframes stickDown {
+            0% { transform: translateY(0); }
+            50% { transform: translateY(20px); }
+            100% { transform: translateY(40px); opacity: 0; }
+        }
+        @keyframes fadeOut {
+            to { opacity: 0; visibility: hidden; }
+        }
+        /* Background Particles and Shapes */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+        .particle {
+            position: absolute;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            animation: float 10s infinite linear;
+        }
+        .shape {
+            position: absolute;
+            background-color: lightblue;
+            opacity: 0.3;
+            animation: moveShape 15s infinite linear, scrollShift 1s ease-out;
+        }
+        .triangle {
+            width: 0;
+            height: 0;
+            border-left: 20px solid transparent;
+            border-right: 20px solid transparent;
+            border-bottom: 35px solid lightblue;
+        }
+        .circle {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+        }
+        @keyframes float {
+            0% { transform: translateY(100vh) rotate(0deg); }
+            100% { transform: translateY(-100vh) rotate(360deg); }
+        }
+        @keyframes moveShape {
+            0% { transform: translateX(0) translateY(0) rotate(0deg); }
+            25% { transform: translateX(100px) translateY(-50px) rotate(90deg); }
+            50% { transform: translateX(-50px) translateY(100px) rotate(180deg); }
+            75% { transform: translateX(200px) translateY(50px) rotate(270deg); }
+            100% { transform: translateX(0) translateY(0) rotate(360deg); }
+        }
+        @keyframes scrollShift {
+            0% { transform: translateX(0) translateY(0); }
+            100% { transform: translateX(var(--shiftX)) translateY(var(--shiftY)); }
+        }
+        /* Header with Parallax */
+        header {
+            text-align: center;
+            padding: 100px 0;
+            background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('https://via.placeholder.com/1200x400/1e1e1e/ffffff?text=Background') no-repeat center center;
+            background-size: cover;
+            background-attachment: fixed;
+            position: relative;
+        }
+        h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+            animation: slideIn 1s ease-out;
+        }
+        .subtitle {
+            font-size: 1.2em;
+            color: #cccccc;
+            animation: slideIn 1s ease-out 0.5s both;
+        }
+        @keyframes slideIn {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        section {
+            padding: 50px 0;
+            opacity: 0;
+            transform: translateX(-100px);
+            transition: all 0.8s ease-out;
+        }
+        section.visible {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        section:nth-child(even) {
+            transform: translateX(100px);
+        }
+        section:nth-child(even).visible {
+            transform: translateX(0);
+        }
+        h2 {
+            font-size: 2.5em;
+            margin-bottom: 20px;
+            text-align: center;
+            animation: fadeInUp 1s ease-out;
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Skills section */
+        .skills {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-around;
+        }
+        .skill {
+            width: 45%;
+            margin-bottom: 20px;
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 0.6s ease-out;
+        }
+        .skill.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .skill-name {
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+        .progress-bar {
+            background-color: #333;
+            border-radius: 10px;
+            height: 20px;
+            overflow: hidden;
+            position: relative;
+        }
+        .progress-fill {
+            height: 100%;
+            background-color: #4caf50;
+            width: 0%;
+            transition: width 2s ease-in-out;
+        }
+        .progress-text {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #fff;
+            font-size: 12px;
+            font-weight: bold;
+            line-height: 20px;
+        }
+        /* Education section */
+        .education {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-around;
+        }
+        .edu-item {
+            width: 45%;
+            margin-bottom: 20px;
+            background-color: #1e1e1e;
+            padding: 20px;
+            border-radius: 10px;
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 0.6s ease-out;
+        }
+        .edu-item.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        /* Projects section */
+        .projects {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        .project {
+            background-color: #1e1e1e;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .project:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.5);
+        }
+        /* Contact section */
+        .contact {
+            text-align: center;
+        }
+        .contact a {
+            color: #4caf50;
+            text-decoration: none;
+            margin: 0 10px;
+            transition: color 0.3s ease;
+        }
+        .contact a:hover {
+            color: #66bb6a;
+        }
+        /* Responsive design */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2em;
+            }
+            .skills, .education {
+                flex-direction: column;
+            }
+            .skill, .edu-item {
+                width: 100%;
+            }
+        }
+
+
+
+
+        /* Unique Styles for Golden Urdu Animation */
+.gold-scroll-text {
+    position: fixed;
+    top: -60%; /* Pehle screen se bahar */
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: clamp(7rem, 28vw, 22rem); /* Mobile-friendly size */
+    color: #FFD700; /* Pure Gold Color */
+    opacity: 2;
+    z-index: -1; /* Taaki content ke piche rahe */
+    font-weight: 900;
+    pointer-events: none;
+    transition: all 2s cubic-bezier(0.19, 1, 0.22, 1); /* Premium Smooth Effect */
+    white-space: nowrap;
+    text-shadow: 0 0 20px rgba(255, 215, 0, 0.2);
+}
+
+/* Jab trigger ho tab ye style apply hoga */
+.gold-active-now {
+    top: 35% !important;
+    opacity: 0.45 !important;
+}
+
+@media (max-width: 600px) {
+    .gold-active-now {
+        top: 45% !important; /* Mobile par position adjustment */
+        opacity: 0.08 !important;
+    }
+}
+
+
+
+
+
+
+
+
+
+
+#typingText {
+  font-size: 40px;
+  font-family: Arial, sans-serif;
+  color: #00ffcc;
+  border-right: 3px solid #00ffcc;
+  padding-right: 5px;
+  white-space: nowrap;
+}
+
+
+
+
+
+
+
+
+
+:root {
+    --gold-shiny: linear-gradient(135deg, #bf953f, #fcf6ba, #b38728, #fbf5b7, #aa771c);
+}
+
+/* Launcher Button */
+#chat-launcher {
+    position: sticky; bottom: 15px; right: 16px;
+    width: 45px; height: 45px;
+    background: var(--gold-shiny);
+    border-radius: 59%;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; z-index: 10000;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+    border: 2px solid #080808;
+    animation: fadeIn 0.5s; /* Smooth entry animation */
+}
+
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+#chat-launcher i { color: #222; font-size: 26px; }
+
+/* Chat Window */
+#chat-window {
+    position: fixed; bottom: 90px; right: 20px;
+    width: 200px; height: 300px;
+    background: #111111; border-radius: 20px;
+    display: none; flex-direction: column;
+    z-index: 10000; overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    border: 1px solid #bf953f;
+}
+
+.chat-header {
+    background: var(--gold-shiny);
+    padding: 15px; display: flex;
+    justify-content: space-between; align-items: center;
+    font-weight: bold; color: #222;
+}
+
+.bot-logo { width: 30px; height: 30px; border-radius: 50%; background: #0c0c0c; padding: 2px; }
+.close-btn { cursor: pointer; font-size: 20px; }
+
+#chat-messages {
+    flex: 1; padding: 15px; overflow-y: auto;
+    background: #060606; display: flex; flex-direction: column; gap: 10px;
+}
+
+.msg { padding: 10px 15px; border-radius: 15px; font-size: 14px; line-height: 1.4; }
+.bot-msg { background: #050505; align-self: flex-start; border-bottom-left-radius: 2px; }
+.user-msg { background: var(--gold-shiny); align-self: flex-end; border-bottom-right-radius: 2px; font-weight: 500; }
+
+.chat-input-area { padding: 10px; display: flex; border-top: 1px solid #111111; }
+#user-input { flex: 1; border: 1px solid #c61515; padding: 10px; border-radius: 20px; outline: none; }
+#send-btn { background: var(--gold-shiny); border: none; width: 40px; height: 40px; margin-left: 5px; border-radius: 50%; cursor: pointer; }
+
+/* Mobile View */
+@media (max-width: 480px) {
+    #chat-window { width: 90%; height: 70vh; right: 5%; bottom: 100px; }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+/* WhatsApp Unique Styles - Ab ye Right side par Chatbot ke upar aayega */
+.wa-unique-float-btn {
+    position: fixed;
+    /* Chatbot se upar rakhne ke liye bottom ko 105px kiya hai */
+    bottom: 105px; 
+    right: 30px; 
+    width: 60px;
+    height: 60px;
+    background-color: #25d366 !important; /* WhatsApp Green */
+    color: white !important;
+    border-radius: 50% !important;
+    display: none; /* JS se 3s baad flex hoga */
+    align-items: center;
+    justify-content: center;
+    font-size: 30px;
+    z-index: 999999 !important;
+    text-decoration: none !important;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2) !important;
+    transition: transform 0.3s ease;
+    border: none !important; /* Border hatane ke liye */
+}
+
+/* Hover effect */
+.wa-unique-float-btn:hover {
+    transform: scale(1.1);
+    color: white !important;
+}
+
+/* Mobile responsive adjustments */
+@media (max-width: 480px) {
+    .wa-unique-float-btn {
+        bottom: 85px; /* Mobile par position thodi niche */
+        right: 20px;
+        width: 50px;
+        height: 50px;
+        font-size: 25px;
+    }
+}
+
+
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loading-screen">
+        <div class="loading-sticks">
+            <div class="stick stick1"></div>
+            <div class="stick stick2"></div>
+        </div>
+    </div>
+
+    <!-- Background Particles and Shapes -->
+    <div class="particles" id="particles"></div>
+
+
+
+
+
+    <div id="chat-launcher" onclick="toggleChat()" style="display: none;">
+    <i class="fas fa-rocket"></i>
+</div>
+
+<div id="chat-window">
+    <div class="chat-header">
+        <div class="header-info">
+            <img src="https://cdn-icons-png.flaticon.com/512/2040/2040523.png" class="bot-logo" alt="Logo">
+            <span>Portfolio Assistant</span>
+        </div>
+        <i class="fas fa-times close-btn" onclick="toggleChat()"></i>
+    </div>
+    
+    <div id="chat-messages">
+        <div class="msg bot-msg">Hi! I'm Omer Assistant .You can Freely Ask me anything about Omer! ✨</div>
+    </div>
+
+    <div class="chat-input-area">
+        <input type="text" id="user-input" placeholder="Ask me something..." onkeypress="handleEnter(event)">
+        <button id="send-btn" onclick="sendMessage()">
+            <i class="fas fa-paper-plane"></i>
+        </button>
+    </div>
+</div>
+
+
+
+
+
+    <header>
+        <div class="container">
+            <h1>Omer Shad</h1>
+            <p class="subtitle">Web Developer | Designer | Creative Thinker </p>
+        </div>
+    </header>
+
+
+
+    <div id="gold-anim-container" class="gold-scroll-text">عمر</div>
+
+
+
+
+
+   <span id="typingText"></span>
+
+
+
+
+
+
+    <section id="about" class="container">
+        <h2>About Me</h2>
+        <p>Hello! I'm Omer Shad, a passionate web developer with a love for creating responsive and user-friendly websites. I specialize in front-end technologies and enjoy bringing ideas to life through code. Let's build something amazing together!</p>
+    </section>
+
+    <section id="skills" class="container">
+        <h2>My Skills</h2>
+        <div class="skills">
+            <div class="skill">
+                <div class="skill-name">HTML</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" data-percentage="90"></div>
+                    <div class="progress-text">0%</div>
+                </div>
+            </div>
+            <div class="skill">
+                <div class="skill-name">CSS</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" data-percentage="85"></div>
+                    <div class="progress-text">0%</div>
+                </div>
+            </div>
+            <div class="skill">
+                <div class="skill-name">JavaScript</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" data-percentage="80"></div>
+                    <div class="progress-text">0%</div>
+                </div>
+            </div>
+            <div class="skill">
+                <div class="skill-name">Asp.net</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" data-percentage="65"></div>
+                    <div class="progress-text">0%</div>
+                </div>
+            </div>
+            <div class="skill">
+                <div class="skill-name">Backend</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" data-percentage="70"></div>
+                    <div class="progress-text">0%</div>
+                </div>
+            </div>
+            <div class="skill">
+                <div class="skill-name">Responsive Website</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" data-percentage="85"></div>
+                    <div class="progress-text">0%</div>
+                </div>
+            </div>
+            <div class="skill">
+                <div class="skill-name">My SQL</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" data-percentage="78"></div>
+                    <div class="progress-text">0%</div>
+                </div>
+            </div>
+            <div class="skill">
+                <div class="skill-name">Microsoft Word</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" data-percentage="85"></div>
+                    <div class="progress-text">0%</div>
+                </div>
+            </div>
+            <div class="skill">
+                <div class="skill-name">Microsoft Excel</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" data-percentage="85"></div>
+                    <div class="progress-text">0%</div>
+                </div>
+            </div>
+            <div class="skill">
+                <div class="skill-name">PowerPoint</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" data-percentage="97"></div>
+                    <div class="progress-text">0%</div>
+                </div>
+            </div>
+            <div class="skill">
+                <div class="skill-name">Adobe Photoshop</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" data-percentage="70"></div>
+                    <div class="progress-text">0%</div>
+                </div>
+            </div>
+            <div class="skill">
+                <div class="skill-name">Laptop Repairing</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" data-percentage="89"></div>
+                    <div class="progress-text">0%</div>
+                </div>
+            </div>
+            <div class="skill">
+                <div class="skill-name">Hardworking & Networkng</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" data-percentage="85"></div>
+                    <div class="progress-text">0%</div>
+                </div>
+            </div>
+            <div class="skill">
+                <div class="skill-name">3D AI Video Making</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" data-percentage="87"></div>
+                    <div class="progress-text">0%</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="education" class="container">
+        <h2>My Education</h2>
+        <div class="education">
+            <div class="edu-item">
+                <h3>Diploma In Information Technology</h3>
+                <p>APTECH, 2024-pending</p>
+                <p>Total Semister 6 completed 3 semister</p>
+                <p>Focused on web development and software engineering.</p>
+            </div>
+             <div class="edu-item">
+                <h3>College</h3>
+                <p>Mehran Higher Secondary School, 2024-pending</p>
+                <p>Achiveve A grade In First Year</p>
+                <p>Enrolled In Computer Science .</p>
+            </div>
+             <div class="edu-item">
+                <h3>School</h3>
+                <p>Central Model High School Karachi,2024</p>
+                <p>Acheive A grades</p>
+                <p>Complete in Computer Science.</p>
+            </div>
+            <div class="edu-item">
+                <h3>Certified In Information Technology </h3>
+                <p>Noor College, 2024-2025</p>
+                <p>Completed .</p>
+            </div>
+            <div class="edu-item">
+                <h3>Creator 360 </h3>
+                <p>All Pakistan Memon Federation , 2024-2025</p>
+                <p>Completed .</p>
+            </div>
+            <div class="edu-item">
+                <h3>Hardworking & Networking </h3>
+                <p>Infra Institute, 2025-pending</p>
+                <p> Laptop Hardware / Laptop Repairing Complete.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="projects" class="container">
+        <h2>My Projects</h2>
+        <div class="projects">
+            <div class="project">
+                <h3>Project 1: E-Commerce Site</h3>
+                <p>A responsive online store built with HTML, CSS, and JavaScript.</p>
+                <p>Also This Website Has a Backend Every Product i an add remove etc....</p>
+                <p>Make This Website in 10 days.</p>
+                <a href="https://shopoonn.netlify.app/">View Project</a>
+            </div>
+            <div class="project">
+                <h3>Project 2: Visual Effext</h3>
+                <p>create with Html , Css & javascript.</p>
+                <p>Make this Visual Effect in 3 Days.</p>
+                <a href="./visual.html">View Project</a>
+            </div>
+            <div class="project">
+                <h3>Project 3: Blog Platform</h3>
+                <p>Create With Html , Css & Javascript.</p>
+                <p>This is my first website which i created for my practise complete this website In 8-9 Days.</p>
+                <a href="https://tawasul44.netlify.app/">View Project</a>
+            </div>
+        </div>
+    </section>
+
+    <section id="contact" class="container contact">
+        <h2>Contact Me</h2>
+        <p>Let's connect! Reach out via email or social media.</p>
+        <a href="mailto:omershad35@gmail.com">omershad35@gmail.com</a> |
+        <a href="mailto:omershad35@gmail.com">+92 3221135422</a> |
+        <a href="https://www.linkedin.com/in/omer-shad-9568903a7/">LinkedIn</a> |
+        <a href="https://github.com/Omershad/E-comeerce-store">GitHub</a>
+    </section>
+
+
+
+
+
+
+
+
+    
+
+
+
+
+
+
+<a href="https://wa.me/923221135422?text=Hi! I am interested in your Portfolio." 
+   class="wa-unique-float-btn" 
+   id="wa-unique-button-id" 
+   target="_blank" 
+   style="display: none;">
+    <i class="fab fa-whatsapp"></i>
+</a>
+
+
+
+
+    <script>
+
+
+
+
+const typingTexts = [
+  "Hello",
+  "Hola",
+  "Bonjour",
+  "Aslamualikum",
+  "مرحبا",
+  "ہیلو",
+  "Ciao",
+  "Hallo",
+  "Olá",
+  "こんにちは",
+  "안녕하세요",
+  "你好"
+];
+
+  let textIndex = 0;
+  let charIndex = 0;
+  let isDeleting = false;
+
+  const typingElement = document.getElementById("typingText");
+
+  function runTypingAnimation() {
+    const currentText = typingTexts[textIndex];
+
+    if (!isDeleting) {
+      typingElement.textContent = currentText.substring(0, charIndex + 1);
+      charIndex++;
+
+      if (charIndex === currentText.length) {
+        setTimeout(() => isDeleting = true, 1000);
+      }
+    } else {
+      typingElement.textContent = currentText.substring(0, charIndex - 1);
+      charIndex--;
+
+      if (charIndex === 0) {
+        isDeleting = false;
+        textIndex = (textIndex + 1) % typingTexts.length;
+      }
+    }
+
+    setTimeout(runTypingAnimation, isDeleting ? 70 : 120);
+  }
+
+  runTypingAnimation();
+
+  
+
+
+
+
+// 1. Website khulne ke 3 seconds baad chatbot logo dikhane ke liye
+window.onload = function() {
+    setTimeout(function() {
+        document.getElementById('chat-launcher').style.display = 'flex';
+    }, 3000); // 3000ms = 3 seconds
+};
+
+// 2. Chat window kholne aur band karne ke liye
+function toggleChat() {
+    const chatWin = document.getElementById('chat-window');
+    chatWin.style.display = (chatWin.style.display === 'flex') ? 'none' : 'flex';
+}
+
+// 3. Message bhejne aur khud ke custom jawab set karne ke liye
+function sendMessage() {
+    const input = document.getElementById('user-input');
+    const userText = input.value.trim();
+
+    if (userText !== "") {
+        appendMessage(userText, 'user-msg');
+        input.value = "";
+
+        // Bot ke replies yahan set karein
+        setTimeout(() => {
+            let botReply = "i am really sorry but omer don't give information on this topic but dont worry +92 3221135422 this is omer contact number you can ask ."; 
+            const text = userText.toLowerCase();
+
+            // --- YAHAN APNE CUSTOM JAWAB ADD KAREIN ---
+            if (text.includes("experience")) {
+                botReply = "I am Fresher i dont't have experience yet.";
+            } 
+            else if (text.includes("skills") || text.includes("tech")) {
+                botReply = "I am proficient in React, JavaScript, laptop repairing, hardworking & networking, ASP.NET, adobe photoshop, html, css, javascript, MYSQL, ai videos, MS EXCEL, MS WORD, PowerPoint, Backend..... .";
+            }
+            else if (text.includes("job time") || text.includes("hiring")) {
+                botReply = "Available upon your request.";
+            }
+             else if (text.includes("eductaiom") || text.includes("study")) {
+                botReply = "school from Central Model high School , first year from Mehran Higher College , Diploma In Information Technology From Aptech , Certification In Information Technology from Noor college Hardworking & Networking from INFRA institute.";
+            }
+             else if (text.includes("diploma/aptech") || text.includes("it")) {
+                botReply = "Diploma In Information Technology from APTECH.";
+            }
+             else if (text.includes("school/matric") || text.includes("school")) {
+                botReply = "Central model high School.";
+            }
+             else if (text.includes("cit") || text.includes("cit")) {
+                botReply = "Certification In Information Technology from Noor College.";
+            }
+             else if (text.includes("laptop repairing") || text.includes("Hardworking and networking/infra")) {
+                botReply = "Hardworking and Networking From Infra Institute.";
+            }
+             else if (text.includes("omer") || text.includes("about")) {
+                botReply = "Omer is a web developer he is making website and many other things.";
+            }
+             else if (text.includes("phone") || text.includes("contact")) {
+                botReply = "contact number +92 3221135422.";
+            }
+             else if (text.includes("hello") || text.includes("greeting")) {
+                botReply = "Hello how can i help you today.";
+            }
+            // ------------------------------------------
+
+            appendMessage(botReply, 'bot-msg');
+        }, 1000);
+    }
+}
+
+// Message ko screen par dikhane ke liye helper function
+function appendMessage(text, className) {
+    const msgContainer = document.getElementById('chat-messages');
+    const div = document.createElement('div');
+    div.className = 'msg ' + className;
+    div.textContent = text;
+    msgContainer.appendChild(div);
+    msgContainer.scrollTop = msgContainer.scrollHeight;
+}
+
+// Enter key se message bhejney ke liye
+function handleEnter(event) {
+    if (event.key === 'Enter') sendMessage();
+}
+
+
+
+
+
+
+
+
+        // Loading screen fade out
+        setTimeout(() => {
+            document.getElementById('loading-screen').style.display = 'none';
+        }, 3000);
+
+        // Generate background particles and shapes
+        const particlesContainer = document.getElementById('particles');
+        for (let i = 0; i < 30; i++) {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            particle.style.left = Math.random() * 100 + '%';
+            particle.style.animationDelay = Math.random() * 10 + 's';
+            particle.style.width = particle.style.height = Math.random() * 5 + 2 + 'px';
+            particlesContainer.appendChild(particle);
+        }
+        for (let i = 0; i < 10; i++) {
+            const shape = document.createElement('div');
+            shape.className = 'shape ' + (Math.random() > 0.5 ? 'triangle' : 'circle');
+            shape.style.left = Math.random() * 100 + '%';
+            shape.style.top = Math.random() * 100 + '%';
+            shape.style.animationDelay = Math.random() * 15 + 's';
+            particlesContainer.appendChild(shape);
+        }
+
+        // Scroll animations for sections and shapes
+        const sections = document.querySelectorAll('section');
+        const skills = document.querySelectorAll('.skill');
+        const eduItems = document.querySelectorAll('.edu-item');
+        const shapes = document.querySelectorAll('.shape');
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    // Animate progress bars when visible
+                    if (entry.target.classList.contains('skill')) {
+                        const fill = entry.target.querySelector('.progress-fill');
+                        const text = entry.target.querySelector('.progress-text');
+                        const percentage = fill.getAttribute('data-percentage');
+                        fill.style.width = percentage + '%';
+                        let count = 0;
+                        const interval = setInterval(() => {
+                            if (count >= parseInt(percentage)) {
+                                clearInterval(interval);
+                            } else {
+                                count++;
+                                text.textContent = count + '%';
+                            }
+                        }, 20);
+                    }
+                    // Shift shapes on scroll
+                    shapes.forEach(shape => {
+                        shape.style.setProperty('--shiftX', (Math.random() - 0.5) * 200 + 'px');
+                        shape.style.setProperty('--shiftY', (Math.random() - 0.5) * 200 + 'px');
+                    });
+                }
+            });
+        }, { threshold: 0.1 });
+        sections.forEach(section => observer.observe(section));
+        skills.forEach(skill => observer.observe(skill));
+        eduItems.forEach(item => observer.observe(item));
+
+        // Continuous shape movement on scroll
+        window.addEventListener('scroll', () => {
+            shapes.forEach(shape => {
+                shape.style.transform += `translate(${Math.random() * 10 - 5}px, ${Math.random() * 10 - 5}px)`;
+            });
+        });
+
+
+
+        // Logic for Golden Urdu Scroll Animation
+window.addEventListener('scroll', function() {
+    const goldElement = document.getElementById('gold-anim-container');
+    
+    // Jab user 200px scroll karega tab animation start hogi
+    if (window.scrollY > 200) {
+        goldElement.classList.add('gold-active-now');
+    } else {
+        goldElement.classList.remove('gold-active-now');
+    }
+});
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* WhatsApp Independent Script */
+(function() {
+    window.addEventListener('load', function() {
+        // 3 seconds delay specifically for WhatsApp
+        setTimeout(function() {
+            var whatsappElement = document.getElementById('wa-unique-button-id');
+            if (whatsappElement) {
+                whatsappElement.style.setProperty('display', 'flex', 'important');
+                console.log("WhatsApp button appeared after 3 seconds");
+            }
+        }, 3000); 
+    });
+})();
+
+
+
+    </script>
+</body>
+</html>
